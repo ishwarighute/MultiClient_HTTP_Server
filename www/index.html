@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Multi-Client HTTP Server</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Multi-Client HTTP Web Server</h1>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/about.html">About</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <h2>Welcome to Our Web Server</h2>
+
+            <p>
+                This website is hosted using a custom HTTP
+                server developed in the C programming language.
+            </p>
+
+            <button onclick="showMessage()">
+                Test JavaScript
+            </button>
+
+            <p id="message"></p>
+        </section>
+
+        <section class="features">
+
+            <h2>Server Features</h2>
+
+            <div class="card">
+                <h3>HTTP Request Parsing</h3>
+                <p>Processes incoming HTTP requests.</p>
+            </div>
+
+            <div class="card">
+                <h3>Multiple Clients</h3>
+                <p>Handles multiple client connections using select().</p>
+            </div>
+
+            <div class="card">
+                <h3>MIME Type Mapping</h3>
+                <p>Identifies content types of different files.</p>
+            </div>
+
+            <div class="card">
+                <h3>File Serving</h3>
+                <p>Serves website files from the www directory.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Developed using C, HTML, CSS and JavaScript.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
