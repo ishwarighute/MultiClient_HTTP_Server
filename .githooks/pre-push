@@ -1,0 +1,26 @@
+#!/bin/sh
+
+echo "=================================="
+echo "     AUTOMATED C CODE REVIEW"
+echo "=================================="
+
+if ! command -v cppcheck >/dev/null 2>&1
+then
+    echo "ERROR: Cppcheck is not installed."
+    exit 1
+fi
+
+echo "Running Cppcheck..."
+
+cppcheck --enable=warning,performance,portability --error-exitcode=1 --suppress=missingIncludeSystem --suppress=missingInclude *.c *.h
+
+if [ $? -ne 0 ]
+then
+    echo "Code review failed. Fix the issues before pushing."
+    exit 1
+fi
+
+echo "Code review completed successfully."
+echo "No Cppcheck warnings or errors found."
+
+exit 0
