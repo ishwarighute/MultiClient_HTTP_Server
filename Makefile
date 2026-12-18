@@ -14,5 +14,10 @@ all:
 run: all
 	./$(TARGET)
 
+ifeq ($(OS),Windows_NT)
 clean:
-	del $(TARGET)
+	if exist "$(TARGET)" del /Q "$(TARGET)"
+else
+clean:
+	rm -f "$(TARGET)"
+endif

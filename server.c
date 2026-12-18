@@ -5,7 +5,7 @@
 #include <ws2tcpip.h>
 #include <windows.h>
 
-#pragma comment(lib, "Ws2_32.lib")
+
 
 #define PORT 8080
 #define BUFFER_SIZE 8192
@@ -28,6 +28,13 @@ BOOL WINAPI consoleHandler(DWORD signal)
     return FALSE;
 }
 
+/*
+ * Function: getMimeType
+ * Purpose: Determines the MIME type based on the file extension.
+ * Parameter: filename - Name of the requested file.
+ * Returns: MIME type string or application/octet-stream
+ *          if the extension is not supported.
+ */
 const char *getMimeType(const char *filename)
 {
     const char *ext = strrchr(filename, '.');
@@ -66,7 +73,15 @@ const char *getMimeType(const char *filename)
 
     return "application/octet-stream";
 }
-
+/*
+ * Function: sendAll
+ * Purpose: Sends all data to the connected client.
+ * Parameters:
+ *   client - Client socket.
+ *   data   - Data to be transmitted.
+ *   length - Total number of bytes to send.
+ * Returns: 1 if all data is sent successfully, otherwise 0.
+ */
 int sendAll(SOCKET client, const char *data, int length)
 {
     int total = 0;
@@ -110,20 +125,43 @@ void sendError(SOCKET client, int status,
     sendAll(client, body, bodyLength);
 }
 
+/*
+ * Function: isSafePath
+ * Purpose: Prevents directory traversal and unsafe URL paths.
+ * Parameter: path - Requested URL path.
+ * Returns: 1 if the path is safe, otherwise 0.
+ */
 int isSafePath(const char *path)
 {
+    if (path == NULL || path[0] != '/')
+        return 0;
+
     if (strstr(path, "..") != NULL)
         return 0;
 
     if (strchr(path, ':') != NULL)
         return 0;
 
+    /* Reject URL-encoded characters to prevent encoded traversal. */
     if (strchr(path, '%') != NULL)
+        return 0;
+
+    /* Reject Windows-style directory separators. */
+    if (strchr(path, '\\') != NULL)
         return 0;
 
     return 1;
 }
 
+/*
+ * Function: serveFile
+ * Purpose: Finds and serves the requested file from the www directory.
+ * Parameters:
+ *   client   - Client socket.
+ *   path     - Requested file path.
+ *   headOnly - If 1, sends only HTTP headers; if 0, sends the file.
+ * Returns: void. Sends the HTTP response directly to the client.
+ */
 void serveFile(SOCKET client, const char *path, int headOnly)
 {
     char filename[1024];
@@ -242,11 +280,33 @@ void handleRequest(SOCKET client)
     serveFile(client, path, strcmp(method, "HEAD") == 0);
 }
 
-int main(void)
+int main(int argc, char *argv[])
 {
     WSADATA wsaData;
     SOCKET serverSocket;
     struct sockaddr_in serverAddress;
+
+    int port = PORT;
+ if (argc > 2)
+{
+    printf("Usage: server.exe [port]\n");
+    return 1;
+}
+
+if (argc == 2)
+{
+    char *end;
+    long portValue = strtol(argv[1], &end, 10);
+
+    if (argv[1][0] == '\0' || *end != '\0' ||
+        portValue < 1 || portValue > 65535)
+    {
+        printf("Invalid port number. Use a port between 1 and 65535.\n");
+        return 1;
+    }
+
+    port = (int)portValue;
+}
 
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0)
     {
@@ -266,7 +326,7 @@ int main(void)
     }
 
     serverAddress.sin_family = AF_INET;
-    serverAddress.sin_port = htons(PORT);
+    serverAddress.sin_port = htons((u_short)port);
     serverAddress.sin_addr.s_addr = INADDR_ANY;
 
     if (bind(serverSocket,
@@ -293,7 +353,7 @@ int main(void)
     printf("\n====================================\n");
     printf("    MULTI-CLIENT HTTP WEB SERVER\n");
     printf("====================================\n");
-    printf("Server running at http://localhost:%d\n", PORT);
+    printf("Server running at http://localhost:%d\n", port);
     printf("Press CTRL+C to stop the server.\n\n");
 
     while (InterlockedCompareExchange(&running, 1, 1))
